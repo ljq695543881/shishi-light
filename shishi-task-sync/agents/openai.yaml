@@ -1,0 +1,7 @@
+interface:
+  display_name: "事事轻记任务同步"
+  short_description: "自动判断并把对话中的待办与完成事项写入事事轻记小程序"
+  default_prompt: "使用 $shishi-task-sync 判断本轮工作是否值得记入事事轻记。"
+
+policy:
+  allow_implicit_invocation: true
