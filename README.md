@@ -14,6 +14,25 @@
 
 </div>
 
+## 小程序界面
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/shishi-home.png" alt="事事轻记首页：今日最重要的3件事与快速添加任务" width="320">
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/shishi-quadrants.png" alt="事事轻记首页：2×2四象限与近三天完成记录" width="320">
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><strong>今天做什么</strong><br>今日三件事与快速添加</td>
+    <td align="center"><strong>事情放哪里</strong><br>四象限与完成记录</td>
+  </tr>
+</table>
+
+> 截图使用演示任务生成，不包含真实用户数据。
+
 ## 它解决什么问题
 
 在 Codex、WorkBuddy 或其他 AI 工具里做完一项工作后，真正值得留下的待办和成果，往往还要再手动整理一次。
