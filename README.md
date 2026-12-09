@@ -176,6 +176,9 @@ Windows 上如果没有 `python3` 命令，请使用 `py -3`。
 ```text
 shishi-light/
 ├── README.md
+├── assets/
+│   ├── shishi-home.png
+│   └── shishi-quadrants.png
 └── shishi-task-sync/
     ├── SKILL.md
     ├── agents/
