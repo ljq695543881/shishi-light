@@ -1,138 +1,199 @@
-# 事事轻记 · Shishi Light
+<div align="center">
 
-一个轻量的微信小程序任务整理工具，也是一条连接本机 AI 工具与任务清单的通道。
+# 🪶 事事轻记 AI Task Sync
 
-用户与 Codex、WorkBuddy 或其他支持 Skill/本地命令的 AI 工具完成工作后，AI 可以判断是否值得留存，并把未完成事项写入四象限、把已完成事项写入完成记录。
+**让 AI 在工作结束后，自动把值得留下的事项送进「事事轻记」。**
 
-> 当前版本只面向**同一台电脑**：AI 工具、本机同步服务和微信开发者工具需要运行在同一设备上。不包含云同步，也不会让手机端与电脑端自动同步。
+待办进入四象限，完成事项进入完成记录；全程只在同一台电脑上运行。
 
-## 产品理念
+![Skill](https://img.shields.io/badge/Type-AI%20Skill-07C160?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square)
+![Local](https://img.shields.io/badge/Data-Local%20Only-64748B?style=flat-square)
 
-事事轻记不追求复杂的项目管理，而是帮助用户打开小程序后立刻知道今天要做什么。
+[快速安装](#快速安装) · [小程序介绍](#事事轻记是什么) · [工作原理](#工作原理) · [手动测试](#手动测试) · [常见问题](#常见问题)
+
+</div>
+
+## 它解决什么问题
+
+在 Codex、WorkBuddy 或其他 AI 工具里做完一项工作后，真正值得留下的待办和成果，往往还要再手动整理一次。
+
+`shishi-task-sync` 会在对话结束时判断：
+
+- 需要继续推进的事项 → 写入「要做的事情」，并选择四象限。
+- 已经完成的成果 → 写入「已完成的事情」。
+- 纯问答、闲聊、临时分析和敏感信息 → 不记录。
+
+用户不需要每次复制粘贴，也不会因为一句普通对话产生大量无效任务。
+
+## 事事轻记是什么
+
+「事事轻记」是一个轻量的微信小程序任务整理工具。它不追求复杂的项目管理，而是让用户打开后立刻知道今天要做什么。
 
 - 今日最重要的 3 件事
-- 2×2 四象限任务视图
-- 快速添加、编辑名称和移动象限
+- 2 × 2 四象限任务视图
+- 快速添加、修改名称和移动象限
 - 近三天完成记录
 - 恢复或删除已完成事项
-- AI 对话结束后的本机自动归档
+- 接收同一台电脑上 AI 工具整理出的任务
 
-## 工作方式
+> 当前 AI 通道只用于**同设备场景**：AI 工具、本机同步服务和微信开发者工具必须运行在同一台电脑上。它不是微信账号云同步，也不能让手机直接访问电脑上的任务。
 
-```mermaid
-flowchart LR
-    A["AI 工具中的工作对话"] --> B["shishi-task-sync 判断是否值得记录"]
-    B --> C["本机 Python 投递脚本"]
-    C --> D["127.0.0.1 AI 收件箱"]
-    D --> E["微信开发者工具中的事事轻记"]
-    E --> F["四象限待办 / 完成记录"]
-```
+## 快速安装
 
-本机服务只监听 `127.0.0.1`，首次运行时自动生成本机令牌。任务接口需要令牌，且不会开放浏览器 CORS 权限。
+### 方法一：把这段话发给 AI
 
-## 目录结构
+这是最简单的安装方式。复制下面整段内容，发给支持读取文件和运行本机命令的 AI 工具：
 
 ```text
-shishi-light/
-├── miniprogram/                 # 微信小程序源码
-└── skill/
-    └── shishi-task-sync/        # 可复制使用的通用 Skill
-        ├── SKILL.md
-        ├── agents/openai.yaml
-        └── scripts/
+请帮我安装并配置这个 Skill：
+https://github.com/ljq695543881/shishi-light
+
+要求：
+1. 将仓库中的 shishi-task-sync 目录安装到当前 AI 工具的 Skill 目录；
+2. 完整阅读 shishi-task-sync/SKILL.md，并按其中规则决定何时记录任务；
+3. 检查本机可以运行 Python 3；
+4. 安装后只运行脚本的 --help 做检查，不要创建测试任务；
+5. 告诉我安装位置、检查结果，以及下一步如何连接事事轻记。
 ```
 
-## 快速开始
+### 方法二：手动安装
 
-### 1. 下载项目
+先下载仓库：
 
 ```sh
 git clone https://github.com/ljq695543881/shishi-light.git
 cd shishi-light
 ```
 
-### 2. 打开小程序
+根据 AI 工具选择安装位置：
 
-1. 安装并打开微信开发者工具。
-2. 导入仓库里的 `miniprogram` 文件夹。
-3. 使用测试号，或在 `miniprogram/project.config.json` 中换成自己的小程序 AppID。
-4. 打开首页并保持微信开发者工具运行。
+| AI 工具 | 安装方式 |
+|---|---|
+| Codex | `cp -R shishi-task-sync ~/.codex/skills/` |
+| WorkBuddy | `cp -R shishi-task-sync ~/.workbuddy/skills/` |
+| 其他支持 `SKILL.md` 的工具 | 导入整个 `shishi-task-sync` 文件夹 |
+| 不支持 Skill、但能执行本机命令的工具 | 将 `scripts/send_to_shishi.py` 配置为本地命令 |
 
-本机 AI 同步仅在微信开发者工具环境启用，正式手机端不会请求电脑的 `127.0.0.1`。
+安装后重新打开 AI 工具，让它重新发现 Skill。
 
-### 3. 安装 Skill
+### 使用前提
 
-Codex：
+1. 电脑已安装 Python 3。
+2. 「事事轻记」小程序项目已在微信开发者工具中打开并运行。
+3. AI 工具可以读取本地 Skill，并执行本机 Python 命令。
 
-```sh
-mkdir -p ~/.codex/skills
-cp -R skill/shishi-task-sync ~/.codex/skills/
+纯网页聊天、无法运行本机命令的 AI 产品，不能直接使用这条本地通道。
+
+## 怎么使用
+
+安装完成后，正常和 AI 工作即可，不需要记命令。
+
+例如：
+
+```text
+用户：把首页四象限改成 2×2，并检查窄屏显示。
+AI：完成修改和验证。
 ```
 
-WorkBuddy：
+如果这项工作确实完成，Skill 会把“优化首页四象限布局”作为完成记录投递；如果还有后续事项，则会放入合适的四象限。同步是静默收尾动作，不会打断正常回答。
 
-```sh
-mkdir -p ~/.workbuddy/skills
-cp -R skill/shishi-task-sync ~/.workbuddy/skills/
+也可以明确告诉 AI：
+
+```text
+把“准备下周产品复盘”记到事事轻记，重要但不紧急。
 ```
 
-其他 AI 工具：
+## 工作原理
 
-- 支持 `SKILL.md` 时，导入整个 `skill/shishi-task-sync` 文件夹。
-- 不支持 Skill 时，可以把 `scripts/send_to_shishi.py` 配置成自定义本地命令。
-- AI 工具必须能执行本机 Python 3 命令，纯网页聊天无法直接写入本机小程序。
-
-安装后建议重新打开 AI 工具，让它重新发现 Skill。
-
-### 4. 验证通道
-
-```sh
-python3 skill/shishi-task-sync/scripts/send_to_shishi.py "整理本周复盘" --quad q2
+```mermaid
+flowchart LR
+    A["AI 工作对话"] --> B["Skill 判断是否值得记录"]
+    B --> C["本机 Python 投递脚本"]
+    C --> D["127.0.0.1 本机收件箱"]
+    D --> E["微信开发者工具中的事事轻记"]
+    E --> F["四象限待办 / 完成记录"]
 ```
 
-发送脚本会按需自动启动本机服务。小程序首页可见时会立即拉取，之后每 30 秒轮询一次。
+- 服务仅监听 `127.0.0.1:17890`。
+- 首次投递时自动启动服务并生成本机令牌。
+- 数据暂存在当前用户目录下的 `.shishi-light` 文件夹。
+- 小程序拉取并确认后，任务才会从本机收件箱移除。
+- 脚本只使用 Python 3 标准库，不绑定 Codex、WorkBuddy 或其他特定 AI 产品。
 
-投递完成事项：
+## 手动测试
 
-```sh
-python3 skill/shishi-task-sync/scripts/send_to_shishi.py "需求评审" --quad q1 --done
-```
-
-更新已有事项时，复用原任务 ID：
-
-```sh
-python3 skill/shishi-task-sync/scripts/send_to_shishi.py "需求评审" --quad q1 --done --id ai_xxx
-```
-
-只读查看微信开发者工具里的现有任务：
+先保持微信开发者工具和小程序首页处于运行状态，然后执行：
 
 ```sh
-python3 skill/shishi-task-sync/scripts/read_miniapp_storage.py
+python3 shishi-task-sync/scripts/send_to_shishi.py "整理本周复盘" --quad q2
 ```
 
-## 四象限参数
+投递已完成事项：
 
-| 参数 | 含义 | 示例 |
+```sh
+python3 shishi-task-sync/scripts/send_to_shishi.py "需求评审" --quad q1 --done
+```
+
+读取开发者工具中的现有任务，用于去重或更新状态：
+
+```sh
+python3 shishi-task-sync/scripts/read_miniapp_storage.py
+```
+
+Windows 上如果没有 `python3` 命令，请使用 `py -3`。
+
+### 四象限参数
+
+| 参数 | 含义 | 典型情况 |
 |---|---|---|
-| `q1` | 重要且紧急 | 今天必须交付、线上故障 |
+| `q1` | 重要且紧急 | 今天必须交付、线上故障、阻塞他人 |
 | `q2` | 重要不紧急 | 项目规划、提前准备、能力建设 |
-| `q3` | 不重要但紧急 | 可委托的临时事务 |
-| `q4` | 不重要且不紧急 | 低优先、可延后事项 |
+| `q3` | 不重要但紧急 | 可委托的临时事务、低价值催办 |
+| `q4` | 不重要且不紧急 | 低优先、可延后；无法判断时使用 |
+
+## 仓库结构
+
+```text
+shishi-light/
+├── README.md
+└── shishi-task-sync/
+    ├── SKILL.md
+    ├── agents/
+    │   └── openai.yaml
+    └── scripts/
+        ├── ai_sync_server.py
+        ├── read_miniapp_storage.py
+        └── send_to_shishi.py
+```
+
+AI 应优先完整阅读 `shishi-task-sync/SKILL.md`。README 面向安装者，SKILL.md 才是判断、投递、去重和执行纪律的规范来源。
 
 ## 数据与隐私
 
-- 小程序任务保存在微信开发者工具本地存储中。
-- AI 收件箱保存在当前用户目录的 `.shishi-light` 文件夹中。
-- 仓库不包含用户任务、AppID、访问令牌或个人绝对路径。
+- 不依赖云开发，不把任务上传到第三方服务器。
+- 本机服务不监听局域网或公网地址。
+- 仓库不包含小程序源码、用户任务、AppID、访问令牌或个人绝对路径。
 - Skill 明确禁止记录密码、密钥、客户隐私和敏感人事信息。
 
-## 当前限制
+## 常见问题
 
-- 只支持同设备、本机环境。
-- 不提供微信账号云同步。
-- 不保证所有 AI 产品都能自动识别 `SKILL.md`；不支持时需要配置本地命令。
-- Windows 可以使用 `py -3` 代替 `python3`；只读存储脚本找不到微信开发者工具目录时，可通过 `--root` 指定。
+### 支持哪些 AI 工具？
 
-## License
+不限定品牌。只要工具能读取 `SKILL.md`、访问本地文件并执行 Python 3 命令，就可以接入。不同工具的 Skill 目录和自动触发能力可能不同。
 
-[MIT](LICENSE)
+### 为什么命令返回成功，小程序里还没看到？
+
+`"queued": true` 只表示任务已经进入本机收件箱。微信开发者工具中的小程序拉取并回执后，才算真正送达。请确认小程序正在同一台电脑上运行。
+
+### 手机端能同步吗？
+
+不能。手机无法访问电脑的 `127.0.0.1`。这个版本只解决同一台电脑上 AI 工具与微信开发者工具之间的连接。
+
+### 会把每次对话都记下来吗？
+
+不会。Skill 只记录明确、可执行或可验证的事项；拿不准时不记录，并且每轮最多记录 3 条。
+
+### 可以更新已有任务，而不是重复创建吗？
+
+可以。Skill 会先读取现有任务做去重；标记既有任务完成时，会尽量复用原任务 ID。
