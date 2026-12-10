@@ -69,7 +69,8 @@ python3 <skill目录>/scripts/send_to_shishi.py "11月总结测试PPT" --quad q1
 
 1. 打开事事轻记小程序。
 2. 点击首页右上角的“连接 AI”并完成一次本机绑定。
-3. 之后 Skill 会在本机自动识别这个绑定，不需要每次选择账号或输入路径。
+3. 点击“复制安装指令”，把整段内容粘贴给要使用的 AI 工具；它会同时拿到 Skill 地址和当前绑定码。
+4. 之后 Skill 会在本机自动识别这个绑定，不需要每次选择账号或输入路径。
 
 绑定标记只用于定位当前账号，不包含任务内容或电脑路径。若电脑上绑定了多个账号，可以把小程序显示的绑定码作为 `--binding-code` 传给脚本。
 
@@ -93,6 +94,9 @@ python3 <skill目录>/scripts/read_miniapp_storage.py
 ```sh
 # 默认查询本周完成的事项
 python3 <skill目录>/scripts/query_shishi_tasks.py
+
+# 多个账号时指定小程序显示的绑定码
+python3 <skill目录>/scripts/query_shishi_tasks.py --binding-code SHI-ABCD-EFGH-JKLM
 
 # 其他范围
 python3 <skill目录>/scripts/query_shishi_tasks.py --period today

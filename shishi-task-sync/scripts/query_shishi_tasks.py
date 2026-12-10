@@ -43,14 +43,14 @@ def normalize_title(value):
     return re.sub(r"\s+", " ", str(value or "")).strip().lower()
 
 
-def collect_tasks():
+def collect_tasks(binding_code=""):
     """合并小程序数据和未接收收件箱数据，收件箱版本优先。"""
     merged = {}
     available = False
 
     if default_roots is not None and read_tasks is not None:
         try:
-            found = read_tasks(default_roots())
+            found = read_tasks(default_roots(), binding_code)
         except Exception:
             found = None
         if found:
@@ -115,11 +115,12 @@ def main():
         default="week",
         help="查询范围：today、yesterday、week（默认）或 recent7"
     )
+    parser.add_argument("--binding-code", help="多个绑定账号时指定小程序显示的绑定码")
     args = parser.parse_args()
 
     today = date.today()
     start, end = period_range(args.period, today)
-    tasks, available = collect_tasks()
+    tasks, available = collect_tasks(args.binding_code or "")
     result = []
     seen = set()
     for task in tasks:
