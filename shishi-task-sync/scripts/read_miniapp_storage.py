@@ -16,22 +16,22 @@ STORAGE_KEY = "wb_workbench_v1"
 
 def default_roots():
     roots = []
-    explicit = os.environ.get("SHISHI_WECHAT_DEVTOOLS_DATA")
+    explicit = os.environ.get("SHISHI_MINIPROGRAM_DATA")
     if explicit:
         roots.append(Path(explicit).expanduser())
     if sys.platform == "darwin":
-        roots.append(Path.home() / "Library" / "Application Support" / "微信开发者工具")
+        roots.append(Path.home() / "Library" / "Application Support")
     elif os.name == "nt":
         for name in ("APPDATA", "LOCALAPPDATA"):
             value = os.environ.get(name)
             if value:
-                roots.extend((Path(value) / "微信开发者工具",
-                              Path(value) / "Tencent" / "微信开发者工具"))
+                roots.append(Path(value))
     return roots
 
 
 def storage_files(root):
     patterns = (
+        "*/*/WeappSimulator/WeappStorage/storage_*.json",
         "*/WeappSimulator/WeappStorage/storage_*.json",
         "WeappSimulator/WeappStorage/storage_*.json"
     )
