@@ -96,12 +96,12 @@ cd shishi-light
 
 安装后重新打开 AI 工具，让它重新发现 Skill。
 
-安装 Skill 本身不要求小程序正在运行；只有实际同步任务时，才需要在同一台电脑上打开事事轻记小程序并保持运行。
+安装 Skill 和投递任务都不要求小程序一直运行。任务会先保存到本机收件箱；之后在同一台电脑上打开事事轻记小程序时，小程序会自动拉取。
 
 ### 使用前提
 
 1. 电脑已安装 Python 3。
-2. 「事事轻记」小程序已在同一台电脑上打开并保持运行。
+2. 如果要立即查看同步结果，可在同一台电脑上打开「事事轻记」小程序；任务也会在小程序稍后打开时自动拉取。
 3. AI 工具可以读取本地 Skill，并执行本机 Python 命令。
 
 纯网页聊天、无法运行本机命令的 AI 产品，不能直接使用这条本地通道。
@@ -144,7 +144,7 @@ flowchart LR
 
 ## 手动测试
 
-先打开事事轻记小程序首页并保持运行，然后执行：
+执行命令后，再打开事事轻记小程序首页查看同步结果：
 
 ```sh
 python3 shishi-task-sync/scripts/send_to_shishi.py "整理本周复盘" --quad q2
@@ -156,7 +156,7 @@ python3 shishi-task-sync/scripts/send_to_shishi.py "整理本周复盘" --quad q
 python3 shishi-task-sync/scripts/send_to_shishi.py "需求评审" --quad q1 --done
 ```
 
-读取本机小程序中的现有任务，用于去重或更新状态：
+读取本机收件箱和小程序中的现有任务，用于去重或更新状态：
 
 ```sh
 python3 shishi-task-sync/scripts/read_miniapp_storage.py
