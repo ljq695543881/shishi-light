@@ -1,6 +1,6 @@
 ---
 name: shishi-task-sync
-description: "判断当前工作是否值得记入「事事轻记」，并把未完成事项投递为四象限待办、把已完成事项投递为完成记录。用户交代工作、推进项目、确认做完/提交/发布，或提到事事轻记、待办、四象限、记一下时使用。适用于同一台电脑上支持 SKILL.md 与 Python 命令行的 AI 工具，不依赖特定 AI 产品。"
+description: "判断当前工作是否值得记入「事事轻记」，并把未完成事项投递为四象限待办、把已完成事项投递为完成记录；也可查询本机已完成任务并按时间范围总结。用户交代工作、推进项目、确认做完/提交/发布，或提到事事轻记、待办、完成记录、这周做了什么、最近完成了什么时使用。适用于同一台电脑上支持 SKILL.md 与 Python 命令行的 AI 工具，不依赖特定 AI 产品。"
 ---
 
 # 事事轻记任务同步
@@ -76,6 +76,22 @@ python3 <skill目录>/scripts/read_miniapp_storage.py
 - `available: false`：暂时无法读取本机小程序任务数据。新事项可照常投递；不要猜测既有任务 ID。
 - 同名待办已经存在时不要重复新建；同名完成记录存在时不再投递。
 - 只把读取结果用于内部判断，不在答复中复述用户的任务内容。
+
+## 查询完成记录
+
+当用户询问“我这周做了什么”“今天完成了哪些事”“最近完成了什么”或类似问题时，调用只读查询脚本，不新建任务：
+
+```sh
+# 默认查询本周完成的事项
+python3 <skill目录>/scripts/query_shishi_tasks.py
+
+# 其他范围
+python3 <skill目录>/scripts/query_shishi_tasks.py --period today
+python3 <skill目录>/scripts/query_shishi_tasks.py --period yesterday
+python3 <skill目录>/scripts/query_shishi_tasks.py --period recent7
+```
+
+脚本会合并已经保存到小程序的任务和仍在本机收件箱中的任务，即使小程序暂时没有打开，也不会漏掉尚未接收的事项。根据返回的 `tasks`、`doneAtText` 和 `count`，用自然语言回答用户；没有记录时直接说明该时间范围内没有找到已完成事项。不要把任务原文、文件路径或本机数据路径暴露给用户。
 
 ## 执行纪律
 
