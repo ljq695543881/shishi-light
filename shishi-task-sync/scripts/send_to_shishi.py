@@ -11,6 +11,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+try:
+    from storage_bridge import write_task
+except ImportError:
+    write_task = None
+
 PORT = 17890
 QUADS = ("q1", "q2", "q3", "q4")
 HERE = Path(__file__).resolve().parent
@@ -86,6 +91,7 @@ def main():
     parser.add_argument("--quad", choices=QUADS, default="q4", help="四象限，默认 q4")
     parser.add_argument("--done", action="store_true", help="作为已完成事项投递")
     parser.add_argument("--id", dest="source_id", help="已有任务 ID；再次使用可更新同一事项状态")
+    parser.add_argument("--binding-code", help="多个本地账号已绑定时，用绑定码指定目标账号")
     args = parser.parse_args()
 
     title = " ".join(str(args.title).split())
@@ -97,6 +103,16 @@ def main():
     if args.source_id:
         payload["sourceId"] = args.source_id
 
+    # 优先写入已经绑定的小程序本地存储。绑定不存在或数据暂时不可读时，
+    # 自动退回本机收件箱，避免一次定位失败丢失任务。
+    if write_task is not None:
+        direct = write_task(payload, binding_code=args.binding_code or "")
+        if direct.get("ok"):
+            direct.pop("backup", None)
+            direct.update({"queued": True, "delivery": "local-storage"})
+            print(json.dumps(direct, ensure_ascii=False))
+            return 0
+
     try:
         token = ensure_token()
         result = json_request("/tasks", token=token, payload=payload, timeout=3)
@@ -104,6 +120,8 @@ def main():
         reason = getattr(error, "reason", error)
         print(json.dumps({"ok": False, "error": str(reason)}, ensure_ascii=False))
         return 1
+    if isinstance(result, dict):
+        result.setdefault("delivery", "local-inbox")
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result.get("ok") else 1
 

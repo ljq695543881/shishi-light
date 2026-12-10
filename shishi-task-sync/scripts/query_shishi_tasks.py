@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 try:
-    from read_miniapp_storage import default_roots, read_tasks
+    from storage_bridge import default_roots, read_tasks
 except ImportError:
     default_roots = None
     read_tasks = None
@@ -49,7 +49,10 @@ def collect_tasks():
     available = False
 
     if default_roots is not None and read_tasks is not None:
-        found = read_tasks(default_roots())
+        try:
+            found = read_tasks(default_roots())
+        except Exception:
+            found = None
         if found:
             available = True
             for task in found[2]:
