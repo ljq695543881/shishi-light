@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -18,6 +19,7 @@ except ImportError:
 
 PORT = 17890
 QUADS = ("q1", "q2", "q3", "q4")
+BINDING_PATTERN = re.compile(r"^SHI-[A-Z2-9]{4}(?:-[A-Z2-9]{4}){2}$")
 HERE = Path(__file__).resolve().parent
 SERVER_SCRIPT = HERE / "ai_sync_server.py"
 LOG_FILE = Path.home() / ".shishi-light" / "ai-sync.log"
@@ -94,6 +96,10 @@ def main():
     parser.add_argument("--binding-code", help="多个本地账号已绑定时，用绑定码指定目标账号")
     args = parser.parse_args()
 
+    binding_code = str(args.binding_code or "").strip().upper()
+    if binding_code and not BINDING_PATTERN.fullmatch(binding_code):
+        parser.error("绑定码格式不正确，应为 SHI-XXXX-XXXX-XXXX")
+
     title = " ".join(str(args.title).split())
     if not title:
         parser.error("任务名称不能为空")
@@ -102,11 +108,13 @@ def main():
     payload = {"title": title, "quad": args.quad, "done": args.done}
     if args.source_id:
         payload["sourceId"] = args.source_id
+    if binding_code:
+        payload["bindingCode"] = binding_code
 
     # 优先写入已经绑定的小程序本地存储。绑定不存在或数据暂时不可读时，
     # 自动退回本机收件箱，避免一次定位失败丢失任务。
     if write_task is not None:
-        direct = write_task(payload, binding_code=args.binding_code or "")
+        direct = write_task(payload, binding_code=binding_code)
         if direct.get("ok"):
             direct.pop("backup", None)
             direct.update({"queued": True, "delivery": "local-storage"})

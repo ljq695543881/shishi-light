@@ -22,6 +22,7 @@ DATA_FILE = STATE_DIR / "ai-inbox.json"
 LEGACY_DATA_FILE = Path.home() / ".workbuddy" / "shishi-inbox.json"
 MAX_BODY = 64 * 1024
 QUADS = ("q1", "q2", "q3", "q4")
+BINDING_PATTERN = re.compile(r"^SHI-[A-Z2-9]{4}(?:-[A-Z2-9]{4}){2}$")
 DATA_LOCK = threading.Lock()
 
 
@@ -89,6 +90,15 @@ def title_key(title):
 
 def make_id():
     return "ai_" + format(int(time.time() * 1000), "x") + "_" + secrets.token_hex(2)
+
+
+def normalize_binding_code(value):
+    code = str(value or "").strip().upper()
+    return code if BINDING_PATTERN.fullmatch(code) else ""
+
+
+def same_scope(task, binding_code):
+    return normalize_binding_code(task.get("bindingCode")) == binding_code
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -179,6 +189,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         quad = item.get("quad") if item.get("quad") in QUADS else "q4"
 
+        raw_binding_code = str(item.get("bindingCode") or "").strip()
+        binding_code = normalize_binding_code(raw_binding_code)
+        if raw_binding_code and not binding_code:
+            self._send(400, {"ok": False, "error": "invalid bindingCode"})
+            return
+
         raw_done = item.get("done", False)
         if type(raw_done) not in (bool, int) or raw_done not in (False, True, 0, 1):
             self._send(400, {"ok": False, "error": "done must be boolean"})
@@ -204,7 +220,8 @@ class Handler(BaseHTTPRequestHandler):
             ensure_revisions(data)
             if incoming_id:
                 existing = next((task for task in data["tasks"]
-                                 if str(task.get("id") or "") == incoming_id), None)
+                                 if (str(task.get("id") or "") == incoming_id and
+                                     same_scope(task, binding_code))), None)
                 if existing:
                     existing.update({
                         "title": raw_title,
@@ -215,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
                         "source": "ai",
                         "revision": secrets.token_hex(8)
                     })
+                    if binding_code:
+                        existing["bindingCode"] = binding_code
                     save_data(data)
                     self._send(200, {"ok": True, "queued": True, "id": incoming_id,
                                      "created": False, "updated": True,
@@ -223,7 +242,9 @@ class Handler(BaseHTTPRequestHandler):
 
             key = title_key(raw_title)
             for task in data["tasks"]:
-                if title_key(task.get("title")) == key and bool(task.get("done")) == done:
+                if (same_scope(task, binding_code) and
+                        title_key(task.get("title")) == key and
+                        bool(task.get("done")) == done):
                     self._send(200, {"ok": True, "queued": True,
                                      "id": task.get("id", ""), "created": False,
                                      "updated": False, "count": len(data["tasks"])})
@@ -241,6 +262,8 @@ class Handler(BaseHTTPRequestHandler):
                 "source": "ai",
                 "revision": secrets.token_hex(8)
             }
+            if binding_code:
+                task["bindingCode"] = binding_code
             data["tasks"].append(task)
             save_data(data)
         mark = "✓" if done else "+"

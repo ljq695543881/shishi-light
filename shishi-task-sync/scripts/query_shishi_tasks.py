@@ -31,11 +31,16 @@ def read_json_file(path):
         return None
 
 
-def read_inbox():
+def read_inbox(binding_code=""):
     source = INBOX_FILE if INBOX_FILE.exists() else LEGACY_INBOX_FILE
     data = read_json_file(source)
     if not isinstance(data, dict) or not isinstance(data.get("tasks"), list):
         return [], False
+    wanted = str(binding_code or "").strip().upper()
+    if wanted:
+        return [task for task in data["tasks"]
+                if isinstance(task, dict) and
+                str(task.get("bindingCode") or "").strip().upper() == wanted], True
     return data["tasks"], True
 
 
@@ -47,6 +52,7 @@ def collect_tasks(binding_code=""):
     """合并小程序数据和未接收收件箱数据，收件箱版本优先。"""
     merged = {}
     available = False
+    selected_code = str(binding_code or "").strip().upper()
 
     if default_roots is not None and read_tasks is not None:
         try:
@@ -55,13 +61,14 @@ def collect_tasks(binding_code=""):
             found = None
         if found:
             available = True
+            selected_code = str(found[3] or selected_code).strip().upper()
             for task in found[2]:
                 if isinstance(task, dict):
                     key = str(task.get("id") or "") or normalize_title(task.get("title"))
                     if key:
                         merged[key] = dict(task)
 
-    inbox_tasks, inbox_available = read_inbox()
+    inbox_tasks, inbox_available = read_inbox(selected_code)
     available = available or inbox_available
     for task in inbox_tasks:
         if not isinstance(task, dict):

@@ -63,7 +63,7 @@ python3 <skill目录>/scripts/send_to_shishi.py "11月总结测试PPT" --quad q1
 
 脚本不依赖 WorkBuddy、千问、豆包或 Codex 的专有接口。绑定成功时不需要启动服务；未绑定时会按需启动仅监听 `127.0.0.1` 的本机收件箱服务。Windows 上若 `python3` 不可用，改用 `py -3`。
 
-返回 `{"ok": true, "queued": true, "delivery": "local-storage", ...}` 表示任务已经写入已绑定的小程序本地数据；如果返回 `delivery: "local-inbox"`，表示暂时没有找到绑定，任务先进入本机收件箱，之后仍可被小程序接收。
+返回 `{"ok": true, "queued": true, "delivery": "local-storage", ...}` 表示任务已经写入已绑定的小程序本地数据；如果返回 `delivery: "local-inbox"`，表示暂时没有找到绑定，任务先进入本机收件箱，查询脚本仍可读取。要在已发布小程序中直接看到任务，需要先完成本机绑定并让投递返回 `local-storage`。
 
 ### 首次连接
 
