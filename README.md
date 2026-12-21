@@ -56,7 +56,7 @@
 - 恢复或删除已完成事项
 - 接收同一台电脑上 AI 工具整理出的任务
 
-> v2.1 适用于同一台 Mac 上的微信和支持本地 Python 3 命令的 AI 工具。需要小程序包含「开启并复制指令」的文件同步功能。要显示工具名称和数量，还需要支持多工具登记的小程序版本。暂不支持手机或 Windows 同步。
+> v2.2 适用于同一台 Mac 上的微信和支持本地 Python 3 命令的 AI 工具。需要小程序包含「开启并复制指令」的文件同步功能。要显示工具名称和数量，还需要支持多工具登记的小程序版本。暂不支持手机或 Windows 同步。
 
 ## 快速安装
 
@@ -65,6 +65,23 @@
 3. 要再连接一个工具，点「复制连接指令」，把指令发给另一个 AI。多个工具共用同一份任务，已配对数量按工具名称去重，不代表实时在线数。旧版连接没有工具名称，请更新后分别重新连接一次。
 
 手动安装时，将整个 `shishi-task-sync` 目录放入 Codex 的 `~/.codex/skills/` 或 WorkBuddy 的 `~/.workbuddy/skills/`。更新前先备份已有目录，避免覆盖自定义修改。
+
+## 跨会话自动记录
+
+每个工具各连接一次。只有收到本次配对回执后才启用保存的绑定。配置仅存放在本机 `~/.shishi-light/bindings/`，与 Skill 版本分开。未确认时保持首页打开，再执行 status，切勿反复投递。
+
+在已安装的 shishi-task-sync 目录内执行以下命令。将 Codex 换成 WorkBuddy 即可为它单独设置。
+
+```sh
+python3 scripts/bridge.py status --client Codex
+python3 scripts/auto_record.py enable --client Codex
+```
+
+- Codex 会更新 `~/.codex/AGENTS.md` 的专用段落。
+- WorkBuddy 会更新 `~/.workbuddy/USER.md`。还需要把脚本输出的【事事轻记自动记录】段落追加到「设置 → 个性化 → 给 WorkBuddy 的指令」并保存。保留已有指令。仅修改本地偏好可能不会触发。
+- 新开会话后，工具按规则判断是否记录。能否执行取决于客户端、模型、全局偏好和本地文件权限。没有后台监听。纯问答、敏感信息、示例和明确要求跳过的内容不记录。
+- 关闭时将 enable 换成 disable。WorkBuddy 还需移除个性化指令中的那一段。要忘记默认绑定，可运行 `python3 scripts/bridge.py forget --client Codex`。这不删除小程序中的任务。
+- 其他 AI 工具可显式提供 --client 并使用其全局偏好。首次配对使用 --binding-code，日常命令不需要重复提供。
 
 ## 怎么使用
 
@@ -105,7 +122,7 @@ Skill 按绑定码定位本机小程序的专用目录，写入独立消息。�
 
 ```sh
 python3 scripts/bridge.py pair --binding-code CODE --client "Codex"
-python3 scripts/bridge.py status --binding-code CODE
+python3 scripts/bridge.py status --client Codex
 ```
 
 ## 常见问题

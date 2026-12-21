@@ -1,7 +1,7 @@
 """查询最近一次小程序确认的完成记录。"""
 import argparse
 from datetime import date, datetime, timedelta
-from bridge import locate, run
+from bridge import resolve, run
 
 
 def normalize_title(value):
@@ -49,12 +49,13 @@ def main():
         default="week",
         help="查询范围：today、yesterday、week（默认）或 recent7"
     )
-    parser.add_argument("--binding-code", required=True)
+    parser.add_argument('--binding-code')
+    parser.add_argument('--client')
     args = parser.parse_args()
 
     today = date.today()
     start, end = period_range(args.period, today)
-    folder, state = locate(args.binding_code)
+    folder, state = resolve(args)
     tasks, available = state['tasks'], state['paired']
     result = []
     seen = set()

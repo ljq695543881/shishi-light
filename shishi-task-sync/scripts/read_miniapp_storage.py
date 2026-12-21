@@ -1,12 +1,13 @@
 import argparse
-from bridge import locate, run
+from bridge import resolve, run
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--binding-code', required=True)
+    parser.add_argument('--binding-code')
+    parser.add_argument('--client')
     args = parser.parse_args()
-    folder, state = locate(args.binding_code)
+    folder, state = resolve(args)
     return dict(available=state['paired'], updatedAt=state['updatedAt'],
                 pending=len(list(folder.glob('msg-*.json'))), tasks=state['tasks'])
 
