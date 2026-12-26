@@ -2,6 +2,7 @@
 import argparse
 from datetime import date, datetime, timedelta
 from bridge import resolve, run
+from work_items import snapshot
 
 
 def normalize_title(value):
@@ -56,7 +57,8 @@ def main():
     today = date.today()
     start, end = period_range(args.period, today)
     folder, state = resolve(args)
-    tasks, available = state['tasks'], state['paired']
+    state, live, _, _ = snapshot(folder, state['code'])
+    tasks, available = live.values(), state['paired']
     result = []
     seen = set()
     for task in tasks:
@@ -69,7 +71,11 @@ def main():
         if key in seen:
             continue
         seen.add(key)
+        meta = task.get('workMeta', {})
         result.append({
+            'iterationCount': meta.get('iterationCount', 0),
+            'updatedAt': meta.get('updatedAt', task.get('doneAt')),
+            'lastClient': meta.get('lastClient'),
             "id": str(task.get("id") or ""),
             "title": str(task.get("title") or "").strip(),
             "quad": str(task.get("quad") or "q4"),
